@@ -92,7 +92,7 @@ def main(paths):
 		d, i = D[k], info[k]
 		sh = shares(d)
 		rows[k] = dict(**i, **sh, ceiling=ceiling(d),
-		               lba_single=detector(d, CRITIC, "single"), lba_exp=detector(d, CRITIC, "exp"),
+		               lba_single=detector(d, CRITIC, "single"), lba_exp=detector(d, CRITIC, "exp", fit_label="single"),
 		               lba_exp_fit_exp=detector(d, CRITIC, "exp", fit_label="exp"),
 		               succ=float(d["success"][:, -1].float().mean()))
 	L += ["| Robot | set | σ | success | share critic \\|c\\| | model \\|m\\| | Jensen \\|j\\| | noise σ_ξ | non-model total | ceiling AUROC | LBA on single | LBA on L_exp | LBA fit on L_exp |",
