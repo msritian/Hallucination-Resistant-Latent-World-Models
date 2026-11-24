@@ -1,0 +1,12 @@
+nz1_grounded_push_s80, grounded, PushCube-v1, 80, 200000, --action_noise 0.1 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz1_grounded_stack_s80, grounded, StackCube-v1, 80, 500000, --action_noise 0.1 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz1_grounded_push_s81, grounded, PushCube-v1, 81, 200000, --action_noise 0.1 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz1_grounded_stack_s81, grounded, StackCube-v1, 81, 500000, --action_noise 0.1 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz1_grounded_push_s82, grounded, PushCube-v1, 82, 200000, --action_noise 0.1 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz1_grounded_stack_s82, grounded, StackCube-v1, 82, 500000, --action_noise 0.1 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz2_grounded_push_s80, grounded, PushCube-v1, 80, 200000, --action_noise 0.2 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz2_grounded_stack_s80, grounded, StackCube-v1, 80, 500000, --action_noise 0.2 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz2_grounded_push_s81, grounded, PushCube-v1, 81, 200000, --action_noise 0.2 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz2_grounded_stack_s81, grounded, StackCube-v1, 81, 500000, --action_noise 0.2 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz2_grounded_push_s82, grounded, PushCube-v1, 82, 200000, --action_noise 0.2 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default
+nz2_grounded_stack_s82, grounded, StackCube-v1, 82, 500000, --action_noise 0.2 --max_hours 3 --eval_freq 50000 --video_freq 2000000 --ckpt_freq 25000 --compile_mode default

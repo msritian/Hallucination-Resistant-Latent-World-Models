@@ -17,11 +17,13 @@ REBUILDING_TASKS = {"PickSingleYCB-v1", "PegInsertionSide-v1"}
 
 
 class ManiSkill3Env:
-	def __init__(self, task: str, seed: int, render: bool = False, reconfiguration_freq=None):
+	def __init__(self, task: str, seed: int, render: bool = False, reconfiguration_freq=None, action_noise: float = 0.0):
 		"""``reconfiguration_freq``: rebuild the scene (new YCB object / new peg shape) every N resets.
 		None keeps ManiSkill's default (every reset for single-env PickSingleYCB and PegInsertionSide), which is
 		used for evaluation; training uses a larger N because each rebuild costs ~0.5 s on the CPU renderer.
-		Only applied to REBUILDING_TASKS; other tasks keep ManiSkill's default (no rebuilds)."""
+		Only applied to REBUILDING_TASKS; other tasks keep ManiSkill's default (no rebuilds).
+		``action_noise`` sigma > 0 makes the world stochastic: the EXECUTED action is clip(a + sigma * N(0, I), -1, 1)
+		(docs/preregistration_detector_anatomy.md, E3); the agent and its replay buffer only see the commanded a."""
 		import mani_skill.envs  # noqa: F401  (registers tasks)
 		from mani_skill.utils.registration import REGISTERED_ENVS
 
@@ -48,6 +50,8 @@ class ManiSkill3Env:
 		)
 		self.action_space.seed(seed)
 		self._seed = seed
+		self.action_noise = float(action_noise)
+		self._noise_rng = np.random.default_rng(seed + 104729)
 		self._reset_count = 0
 		self._t = 0
 		self._success = False
@@ -68,8 +72,25 @@ class ManiSkill3Env:
 		self._success = False
 		return self._obs(obs)
 
-	def step(self, action: torch.Tensor):
-		obs, reward, _, _, info = self.env.step(action.detach().cpu().numpy().reshape(1, -1))
+	def noisy(self, action: np.ndarray, rng=None) -> np.ndarray:
+		if self.action_noise <= 0:
+			return action
+		rng = self._noise_rng if rng is None else rng
+		return np.clip(action + self.action_noise * rng.standard_normal(action.shape).astype(np.float32), -1.0, 1.0)
+
+	def get_state(self):
+		"""Full simulator state (for exact branching; only for scenes that are not rebuilt at reset)."""
+		u = self.env.unwrapped
+		st = u.get_state_dict() if hasattr(u, "get_state_dict") else u.get_state()
+		return _clone(st)
+
+	def set_state(self, st):
+		u = self.env.unwrapped
+		(u.set_state_dict if hasattr(u, "set_state_dict") else u.set_state)(_clone(st))
+
+	def step(self, action: torch.Tensor, rng=None):
+		act = self.noisy(action.detach().cpu().numpy().reshape(1, -1).astype(np.float32), rng)
+		obs, reward, _, _, info = self.env.step(act)
 		self._t += 1
 		self._success = self._success or bool(torch.as_tensor(info["success"]).any())
 		out = defaultdict(float)
@@ -84,3 +105,9 @@ class ManiSkill3Env:
 
 	def close(self):
 		self.env.close()
+
+
+def _clone(x):
+	if isinstance(x, dict):
+		return {k: _clone(v) for k, v in x.items()}
+	return x.clone() if torch.is_tensor(x) else np.copy(x) if isinstance(x, np.ndarray) else x

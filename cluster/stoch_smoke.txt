@@ -1,0 +1,2 @@
+stx_push_s10_n0.1, PushCube-v1, p1_grounded_push_s10, 0.1, --episodes 4 --K 4
+stx_push_s10_n0, PushCube-v1, p1_grounded_push_s10, 0, --episodes 4

@@ -78,6 +78,7 @@ def parse_args(argv=None):
 	p.add_argument("--no_compile", action="store_true")
 	p.add_argument("--compile_mode", default="reduce-overhead", help='torch.compile mode ("reduce-overhead" = TD-MPC2 default, uses CUDA graphs; "default" = no CUDA graphs)')
 	p.add_argument("--progress_every", type=int, default=5_000, help="print speed and time breakdown every N steps")
+	p.add_argument("--action_noise", type=float, default=0.0, help="stochastic world: executed action = clip(a + sigma N(0, I)) (E3)")
 	p.add_argument("--reconfig_every", type=int, default=10,
 	               help="training env rebuilds the scene (new object/shape) every N episodes; evaluation rebuilds every episode")
 	p.add_argument("--mirror_dir", default="auto", help='"auto" = /staging/<u>/<user>/runs/<run_task_seed_steps> if writable; "none" to disable')
@@ -181,8 +182,9 @@ class Trainer:
 			print("Run already finished; nothing to do.")
 			sys.exit(0)
 
-		self.env = ManiSkill3Env(args.task, seed=args.seed + 7919 * self.resume_count, reconfiguration_freq=args.reconfig_every)
-		self.eval_env = ManiSkill3Env(args.task, seed=args.eval_seed_start, render=True)
+		self.env = ManiSkill3Env(args.task, seed=args.seed + 7919 * self.resume_count, reconfiguration_freq=args.reconfig_every,
+		                         action_noise=args.action_noise)
+		self.eval_env = ManiSkill3Env(args.task, seed=args.eval_seed_start, render=True, action_noise=args.action_noise)
 		self.cfg = build_cfg(args, self.env)
 		set_seed(args.seed + 7919 * self.resume_count)
 		torch.backends.cudnn.benchmark = True
